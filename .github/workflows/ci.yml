@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install ruff pytest bandit build
+
+      - name: Lint (ruff)
+        run: ruff check utilities/
+
+      - name: Run tests
+        run: |
+          for util in utilities/*/; do
+            if [ -d "$util/tests" ]; then
+              (cd "$util" && PYTHONPATH=src python -m pytest tests -q)
+            fi
+          done
+
+      - name: Security scan (bandit)
+        run: bandit -r utilities/*/src -ll
+
+      - name: Build packages
+        run: |
+          for util in utilities/*/; do
+            if [ -f "$util/pyproject.toml" ]; then
+              (cd "$util" && python -m build --wheel)
+            fi
+          done
+
+      - name: Publish artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: wheels-py${{ matrix.python-version }}
+          path: utilities/*/dist/*.whl
