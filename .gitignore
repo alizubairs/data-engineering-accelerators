@@ -7,3 +7,5 @@ build/
 .ruff_cache/
 .venv/
 .env
+auto-push.log
+auto-push.bat
