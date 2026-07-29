@@ -22,8 +22,8 @@ from .models import ColumnDef, TableSchema
 
 _CREATE_TABLE_RE = re.compile(
     r"CREATE\s+(?:OR\s+REPLACE\s+)?TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?"
-    r"(?P<name>[\w.\"]+)\s*\((?P<body>.*)",
-    re.IGNORECASE | re.DOTALL,
+    r"(?P<name>[\w.\"]+)",
+    re.IGNORECASE,
 )
 
 _TABLE_LEVEL_KEYWORDS = (
