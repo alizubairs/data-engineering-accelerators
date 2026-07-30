@@ -2,7 +2,7 @@
 
 A growing portfolio of production-quality, reusable data engineering utilities — one delivered every working day. Covering Snowflake, AWS, data quality, governance, GenAI engineering, ETL modernisation, and developer productivity.
 
-**Mission:** 365 accelerators in 12 months. AI-powered Data Delivery Excellence.
+
 
 ## Utilities
 
