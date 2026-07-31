@@ -11,6 +11,8 @@ A growing portfolio of production-quality, reusable data engineering utilities �
 | 001 | [SQL Optimisation Assistant](utilities/sql-optimisation-assistant/) | GenAI / SQL quality | ✅ Delivered 2026-07-24 |
 | 002 | [ETL Pipeline Documentation Generator](utilities/etl-doc-generator/) | GenAI / ETL documentation | ✅ Delivered 2026-07-24 |
 | 003 | [Source-to-Target Mapping Generator](utilities/source-to-target-mapping-generator/) | GenAI / migration design | ✅ Delivered 2026-07-29 |
+| 004 | [Data Profiling Framework](utilities/data-profiling-framework/) | Data quality / CI gating | ✅ Delivered 2026-07-31 |
+| 005 | [DQ Scorecard Generator](utilities/dq-scorecard-generator/) | Data quality / exec reporting | ✅ Delivered 2026-07-31 |
 
 ## Repository Structure
 

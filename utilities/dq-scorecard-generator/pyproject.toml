@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dq-scorecard-generator"
+version = "0.1.0"
+description = "Executive data quality scorecard with trend tracking, built on DEA-004 profile baselines; zero dependencies, CI gate, optional GenAI commentary"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Zubair Ali" }]
+dependencies = []
+
+[project.optional-dependencies]
+genai = ["anthropic>=0.40"]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+dq-scorecard = "dq_scorecard.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
