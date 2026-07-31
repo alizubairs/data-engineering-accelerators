@@ -1,21 +1,50 @@
-# Daily Delivery Report — 2026-07-29
+# Daily Delivery Report — 2026-07-31 (run 2)
 
-**Utility Delivered:** DEA-003 Source-to-Target Mapping Generator (GenAI Data Engineering Assistant — Priority 1)
+## Delivered: DEA-005 DQ Scorecard Generator
 
-**Business Problem:** Migration and replatforming projects (Oracle → Snowflake, legacy warehouse → cloud, application cutover) need a formal Source-to-Target Mapping (STM) document before any ETL code is written — it drives test case design, UAT sign-off, and data-loss risk assessment. Today it's built by hand: an analyst reads two DDLs side by side, guesses which source column feeds which target column, and manually checks type compatibility. It is slow, error-prone, and the first thing to go stale once schemas change.
+**Category:** Data quality (backlog priority 2)
+**Location:** `utilities/dq-scorecard-generator/`
 
-**Technical Solution:** Zero-dependency Python CLI + library. Stdlib-only `CREATE TABLE` DDL parser (paren-depth aware, ANSI/Snowflake/Oracle-flavoured) extracts table name and column definitions (name, type with precision/scale, nullability). A matching engine pairs exact then fuzzy (stdlib `difflib`) normalised column names, greedily assigning one-to-one by descending confidence so no column is claimed twice. A type-family check flags mismatched pairs (`type_mismatch`) needing an explicit `CAST`. Any source column left unmatched is `unmapped_source` (data-loss risk); any target column left unmatched is `unmapped_target` (needs a default/derivation rule) — every column on both sides is reported, none silently dropped. Renders Markdown (human review), CSV (QA/test deliverable spreadsheet), or JSON (machine-readable); optional Claude-powered per-row rationale that degrades gracefully to a deterministic templated note without an API key.
+### What it is
 
-**Architecture:** Clean architecture — `ddl_parser.py` (lexer/parser) → `TableSchema`/`ColumnDef` (`models.py`) → `matcher.py` (scoring + greedy assignment + gap analysis) → optional `genai.py` rationale layer → `report.py` renderers (Markdown/CSV/JSON) → thin `cli.py` shell. Mirrors DEA-001/DEA-002 conventions. See `utilities/source-to-target-mapping-generator/docs/design.md`.
+A zero-dependency CLI that turns the DEA-004 JSON profile baselines already produced in CI into an
+executive-facing, trending data quality scorecard. Each dataset is scored 0–100 across five DQ
+dimensions — completeness (null rates), uniqueness (key-column distinct ratios with candidate-key
+fallback), validity (check-violation deductions), conformity (malformed-row ratio), freshness
+(profile age vs budget) — with honest N/A handling: unavailable dimensions are renormalised out of
+the weighting rather than faked. Weighted overall + letter grade per dataset, row-weighted portfolio
+score, run-over-run trend arrows and unicode sparklines from an append-only JSONL history, and three
+renderers: Markdown, self-contained email-able HTML (inline CSS, no JS/CDN, fully escaped), and JSON.
+`--fail-under` exits 2 to gate CI on portfolio regression. Optional `--ai` Claude commentary degrades
+gracefully to a deterministic template; only scores/grades/names are ever sent.
 
-**Files Created:** 4 source modules added to complete the utility (matcher, genai, report, cli — models and ddl_parser existed from a prior partial run), 5 test modules (35 tests), pyproject.toml, README, user guide, deployment guide.
+### Why it matters
 
-**Tests Completed:** 35/35 passing (type-family classification, name normalisation, DDL parsing incl. constraints/comments/multi-table/schema-qualified names, exact/fuzzy matching, greedy no-double-claim assignment, type-mismatch and gap detection, Markdown/CSV/JSON rendering, GenAI graceful degradation without an API key, CLI exit codes and file output). Two defects found and fixed during testing: (1) the DDL parser's `CREATE TABLE` regex captured an unused, greedy `.*` body group with `DOTALL`, which advanced the match cursor to the end of the string and caused only the first of several `CREATE TABLE` statements in a file to be found — fixed by dropping the unused body capture so `finditer` correctly advances past just the table name; (2) an initial matcher test used two orphan columns similar enough (`orphan_src`/`orphan_tgt`) to fuzzy-match each other at the default 0.6 cutoff, which was a test design error, not a code defect — corrected with clearly dissimilar column names.
+DQ health today reaches executives as a hand-built PowerPoint with an ad-hoc score that changes
+method every month — so trends aren't comparable and nobody trusts them. This makes the exec view
+repeatable, versioned (history is git-committable JSONL), and CI-enforceable.
 
-**Git Commit:** `feat(genai): complete source-to-target mapping generator (DEA-003)` on `feature/source-to-target-mapping-generator`, merged to `main`.
+### Quality evidence
 
-**Deployment Status:** Local repo ready; push to GitHub pending (remote: alizubairs). Windows Task Scheduler auto-push job will publish `main` daily.
+- 111 PyTest tests, all passing (`111 passed in 3.77s`): loader (20), config (12), scoring (34),
+  history (17), reports (13), GenAI degradation (8), CLI end-to-end incl. gate + history round-trip (13).
+- Design doc written before code; stdlib-only; clean loader → scoring → history → report → cli layering.
+- Docs shipped: README, user guide, deployment guide (GitHub Actions profile+score+gate pipeline,
+  cron email one-pager, Docker).
 
-**Estimated Manual Effort Saved:** Hours per migration table pair avoided manually cross-referencing two DDLs in a spreadsheet; a first-draft, gap-checked STM now generates in under a second per table pair and can be enforced as a pre-ETL CI gate via `--fail-on-gaps`.
+### Repo updates
 
-**Lessons Learned:** An unused regex capture group with `DOTALL` is not harmless — even when its captured text is discarded, it still consumes the match span and moves `finditer`'s cursor, silently truncating multi-statement parsing to just the first match. Always check what an unused capture group is doing to match *position*, not just to captured *content*. Also reconfirmed the value of picking test fixtures (like orphan column names) that are unambiguously dissimilar when asserting "no match" behaviour in a fuzzy-matching engine.
+- Backlog: DEA-005 marked done; 2 new ideas added (scorecard stability dimension from drift,
+  history → Power BI CSV exporter).
+- Dashboard: 5 utilities, 291 total tests, Data quality category now 2.
+- Root README: utility 005 row added.
+
+### Git
+
+Branch `feature/dq-scorecard-generator`, conventional commit, merged to `main` with `--no-ff`.
+Not pushed from the sandbox — the Windows auto-push job will publish, or run
+`git push origin main` manually.
+
+### Next up (backlog priority 3)
+
+Snowflake cost analyser — direct credit-spend reduction.
