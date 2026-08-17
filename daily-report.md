@@ -1,50 +1,54 @@
-# Daily Delivery Report — 2026-07-31 (run 2)
+# Daily Delivery Report — 2026-08-14
 
-## Delivered: DEA-005 DQ Scorecard Generator
+## Delivered: DEA-006 ETL Lineage Graph Builder
 
-**Category:** Data quality (backlog priority 2)
-**Location:** `utilities/dq-scorecard-generator/`
+**Category:** GenAI / lineage & impact analysis (backlog item "Cross-file ETL lineage graph builder", priority 13)
+**Location:** `utilities/etl-lineage-graph-builder/`
 
 ### What it is
 
-A zero-dependency CLI that turns the DEA-004 JSON profile baselines already produced in CI into an
-executive-facing, trending data quality scorecard. Each dataset is scored 0–100 across five DQ
-dimensions — completeness (null rates), uniqueness (key-column distinct ratios with candidate-key
-fallback), validity (check-violation deductions), conformity (malformed-row ratio), freshness
-(profile age vs budget) — with honest N/A handling: unavailable dimensions are renormalised out of
-the weighting rather than faked. Weighted overall + letter grade per dataset, row-weighted portfolio
-score, run-over-run trend arrows and unicode sparklines from an append-only JSONL history, and three
-renderers: Markdown, self-contained email-able HTML (inline CSS, no JS/CDN, fully escaped), and JSON.
-`--fail-under` exits 2 to gate CI on portfolio regression. Optional `--ai` Claude commentary degrades
-gracefully to a deterministic template; only scores/grades/names are ever sent.
+A zero-dependency CLI that scans a directory of `.sql` files and assembles a single repo-wide
+lineage graph — pure static text analysis, no SQL executed, no warehouse connection. It extracts
+*target ← sources* edges from CTAS, `CREATE VIEW`, `INSERT INTO … SELECT`, and `MERGE` statements
+(CTE-aware, subquery-aware, comment/literal-safe via an offset-preserving masking lexer), then
+classifies every table as external **source**, intermediate **transform**, or final **sink**.
+
+One scan yields: a Mermaid `flowchart` estate diagram (renders natively in GitHub Markdown), a full
+Markdown report (summary, node inventory with file provenance, edge list, warnings), a JSON graph
+for downstream tooling, and `--impact TABLE` upstream/downstream closures for change planning.
+Governance warnings cover circular dependencies (Kahn reduction, `--fail-on-cycles` exits 2 as a CI
+gate), multi-writer conflicts, self-references, and writer statements with no detectable sources.
+Optional `--ai` Claude estate narrative degrades gracefully without an API key; only table names
+and aggregate counts are ever sent.
 
 ### Why it matters
 
-DQ health today reaches executives as a hand-built PowerPoint with an ad-hoc score that changes
-method every month — so trends aren't comparable and nobody trusts them. This makes the exec view
-repeatable, versioned (history is git-committable JSONL), and CI-enforceable.
+Impact analysis today is grep plus tribal knowledge; lineage diagrams are stale the day they're
+drawn. This answers "what breaks downstream if I change STG_ORDERS?" in one command and turns
+newly-introduced circular dependencies into a failed build instead of a production incident.
+Extends DEA-002 from single-statement documentation to estate-level topology.
 
-### Quality evidence
+### Quality
 
-- 111 PyTest tests, all passing (`111 passed in 3.77s`): loader (20), config (12), scoring (34),
-  history (17), reports (13), GenAI degradation (8), CLI end-to-end incl. gate + history round-trip (13).
-- Design doc written before code; stdlib-only; clean loader → scoring → history → report → cli layering.
-- Docs shipped: README, user guide, deployment guide (GitHub Actions profile+score+gate pipeline,
-  cron email one-pager, Docker).
+- 77 PyTest tests (lexer 12, parser 25, graph 17, render 13, CLI 13 incl. exit-code gates and
+  GenAI degradation), all passing in the sandbox.
+- Design doc written before code; README + user guide + deployment guide shipped.
+- Stdlib only; `anthropic` is an optional extra.
+
+### Decisions made autonomously
+
+- Chose backlog item 13 over higher-listed "Business rule extractor" (12): the extractor is
+  L-complexity, too large for a one-run delivery; lineage builder is the top GenAI item that fits.
+- Self-referencing edges (e.g. `INSERT INTO t SELECT … FROM t`) are excluded from the graph and
+  surfaced as warnings, so incremental-load patterns don't register as false cycles.
+- Added three follow-on backlog ideas: lineage diff mode, dbt ref() resolver, column-level lineage.
 
 ### Repo updates
 
-- Backlog: DEA-005 marked done; 2 new ideas added (scorecard stability dimension from drift,
-  history → Power BI CSV exporter).
-- Dashboard: 5 utilities, 291 total tests, Data quality category now 2.
-- Root README: utility 005 row added.
+- `delivery/backlog.md` — DEA-006 marked done; 3 new ideas added (priorities 21–23).
+- `delivery/delivery-dashboard.md` — 6 utilities, 368 tests, GenAI category count now 4.
+- Root `README.md` — utility 006 row added.
 
-### Git
+### Next up
 
-Branch `feature/dq-scorecard-generator`, conventional commit, merged to `main` with `--no-ff`.
-Not pushed from the sandbox — the Windows auto-push job will publish, or run
-`git push origin main` manually.
-
-### Next up (backlog priority 3)
-
-Snowflake cost analyser — direct credit-spend reduction.
+Snowflake cost analyser (backlog priority 3) or STM batch mode (S-complexity quick win).

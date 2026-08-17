@@ -13,6 +13,7 @@ A growing portfolio of production-quality, reusable data engineering utilities �
 | 003 | [Source-to-Target Mapping Generator](utilities/source-to-target-mapping-generator/) | GenAI / migration design | ✅ Delivered 2026-07-29 |
 | 004 | [Data Profiling Framework](utilities/data-profiling-framework/) | Data quality / CI gating | ✅ Delivered 2026-07-31 |
 | 005 | [DQ Scorecard Generator](utilities/dq-scorecard-generator/) | Data quality / exec reporting | ✅ Delivered 2026-07-31 |
+| 006 | [ETL Lineage Graph Builder](utilities/etl-lineage-graph-builder/) | GenAI / lineage & impact analysis | ✅ Delivered 2026-08-14 |
 
 ## Repository Structure
 

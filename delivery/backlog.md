@@ -17,7 +17,7 @@
 | Power BI report inventory generator | Power BI | Estate visibility | S | 10 |
 | DAX optimisation assistant | Power BI | Report performance | M | 11 |
 | Business rule extractor | GenAI | Legacy knowledge capture | L | 12 |
-| Cross-file ETL lineage graph builder | GenAI | Repo-wide impact analysis, extends DEA-002 | M | 13 |
+| ~~Cross-file ETL lineage graph builder~~ | GenAI | Repo-wide impact analysis, extends DEA-002 | M | ✅ Done (DEA-006) |
 | PySpark/dbt model doc generator | GenAI | Extends DEA-002 beyond raw SQL | M | 14 |
 | STM batch mode (directory-wide migration inventory) | GenAI | One consolidated CSV across a whole migration, extends DEA-003 | S | 15 |
 | Draft ETL skeleton generator from accepted STM mappings | GenAI | Confidence-weighted `INSERT INTO ... SELECT` scaffolding from DEA-003 output, feeds DEA-002 | M | 16 |
@@ -25,3 +25,6 @@
 | Great Expectations / dbt test suggester from profile | Data quality | Auto-draft test suites from DEA-004 output | M | 18 |
 | Scorecard stability dimension from profile drift | Data quality | Sixth DQ dimension for DEA-005, pairs with drift detector | S | 19 |
 | Scorecard history → Power BI CSV exporter | Reporting | Estate-level DQ dashboards from DEA-005 JSONL history | S | 20 |
+| Lineage diff mode (compare two DEA-006 JSON graphs) | GenAI | PR-review lineage change report, extends DEA-006 | S | 21 |
+| dbt `ref()`/`source()` resolver for lineage builder | GenAI | Extends DEA-006 beyond raw SQL repos | M | 22 |
+| Column-level lineage (DEA-006 × DEA-003 STM join) | GenAI | Column impact analysis for migrations | L | 23 |
